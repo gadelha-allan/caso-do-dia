@@ -43,17 +43,15 @@ jobs:
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
 
       - name: ktlint
-        run: gradle ktlintCheck --no-daemon
+        run: ./gradlew ktlintCheck
 
       - name: Testes unitários
-        run: gradle testDebugUnitTest --no-daemon
+        run: ./gradlew testDebugUnitTest
 
       - name: APK de debug
-        run: gradle assembleDebug --no-daemon
+        run: ./gradlew assembleDebug
 
       - name: Relatórios de teste
         if: failure()
