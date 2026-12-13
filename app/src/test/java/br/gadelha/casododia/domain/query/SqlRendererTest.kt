@@ -94,7 +94,8 @@ class SqlRendererTest {
 
     @Test
     fun `identificador estranho ganha aspas duplas`() {
-        assertEquals("SELECT \"order\", \"minha coluna\"\nFROM t", SqlRenderer.render(QueryAst("t", listOf(ref("t", "order"), ref("t", "minha coluna")))))
+        val ast = QueryAst("t", listOf(ref("t", "order"), ref("t", "minha coluna")))
+        assertEquals("SELECT \"order\", \"minha coluna\"\nFROM t", SqlRenderer.render(ast))
     }
 
     @Test
