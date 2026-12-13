@@ -1,0 +1,35 @@
+name: Gerar Gradle Wrapper
+
+# Rodado à mão uma vez: gera o wrapper e envia numa branch própria (chore/gradle-wrapper).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  wrapper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Gerar wrapper
+        run: gradle wrapper --gradle-version 8.13 --distribution-type bin --no-daemon
+
+      - name: Commit na branch chore/gradle-wrapper
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c chore/gradle-wrapper
+          git add gradlew gradlew.bat gradle/wrapper
+          git commit -m "chore(build): adiciona o gradle wrapper 8.13"
+          git push origin chore/gradle-wrapper
