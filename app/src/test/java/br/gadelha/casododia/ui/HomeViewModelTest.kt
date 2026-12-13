@@ -25,7 +25,7 @@ class HomeViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private fun meta(n: Int) = CasoMeta(
+    private fun metaDoCaso(n: Int) = CasoMeta(
         arquivo = "caso$n.db", numero = n, titulo = "Caso $n", subtitulo = "", dificuldade = "", briefing = "",
         tabelaSuspeitos = "pessoas", colunaId = "id", colunaNome = "nome", solucaoHash = "", mandanteHash = null,
         pistas = emptyList()
@@ -34,7 +34,7 @@ class HomeViewModelTest {
     private val casos = mockk<CaseRepository> {
         every { listarArquivos() } returns listOf("caso1.db", "caso2.db", "caso3.db")
         (1..3).forEach { n ->
-            val aberto = mockk<CasoAberto> { every { meta } returns meta(n) }
+            val aberto = mockk<CasoAberto> { every { meta } returns metaDoCaso(n) }
             coEvery { abrir("caso$n.db") } returns aberto
         }
     }
