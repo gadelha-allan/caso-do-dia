@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Os casos vêm em `assets/casos/*.db`. O SQLite não abre arquivos dentro do APK, então cada caso
+ * Os casos são arquivos .db dentro da pasta `assets/casos`. O SQLite não abre arquivos dentro do APK, então cada caso
  * é copiado para o armazenamento interno e aberto em modo só leitura.
  */
 @Singleton
