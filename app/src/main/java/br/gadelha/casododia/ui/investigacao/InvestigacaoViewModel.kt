@@ -12,6 +12,8 @@ import br.gadelha.casododia.domain.query.Condicao
 import br.gadelha.casododia.domain.query.Esquema
 import br.gadelha.casododia.domain.query.QueryAst
 import br.gadelha.casododia.domain.query.SqlRenderer
+import br.gadelha.casododia.domain.query.SugestaoJoin
+import br.gadelha.casododia.domain.query.SugestorDeJoin
 import br.gadelha.casododia.domain.query.TradutorDeErros
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -38,6 +40,8 @@ data class InvestigacaoUiState(
     val erro: String? = null,
     val totalConsultas: Int = 0
 ) {
+    val sugestoesJoin: List<SugestaoJoin> get() = if (ast.from.isEmpty()) emptyList() else SugestorDeJoin.sugerir(ast, esquema)
+
     /** O SQL que vai para o banco: o digitado no modo texto ou o gerado pelo montador. */
     val sqlAtual: String get() = if (modo == Modo.TEXTO) sqlTexto else SqlRenderer.render(ast)
 }
@@ -92,6 +96,10 @@ class InvestigacaoViewModel @Inject constructor(
     fun adicionarCondicao(condicao: Condicao) = _estado.update { it.copy(ast = it.ast.comCondicao(condicao)) }
 
     fun removerCondicao(indice: Int) = _estado.update { it.copy(ast = it.ast.semCondicao(indice)) }
+
+    fun aplicarJoin(sugestao: SugestaoJoin) = _estado.update { it.copy(ast = it.ast.comJoin(sugestao.join)) }
+
+    fun removerJoin(tabela: String) = _estado.update { it.copy(ast = it.ast.semJoin(tabela)) }
 
     fun carregarValores(coluna: ColunaRef) {
         val aberto = caso ?: return
