@@ -16,12 +16,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.gadelha.casododia.domain.jogo.Pista
+import br.gadelha.casododia.domain.query.ColunaRef
 import br.gadelha.casododia.ui.components.ResultTable
+import br.gadelha.casododia.ui.components.SqlPreview
 import br.gadelha.casododia.ui.theme.EstiloSql
 
 @Composable
 fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hiltViewModel()) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    var filtroAberto by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -42,19 +46,66 @@ fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hi
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { CartaoPistas(estado.pistas) }
-            item {
-                OutlinedTextField(
-                    value = estado.sqlTexto,
-                    onValueChange = viewModel::atualizarTexto,
-                    label = { Text("Sua consulta SQL") },
-                    textStyle = EstiloSql,
-                    minLines = 4,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            item { SeletorModo(estado.modo, viewModel::mudarModo) }
+            when (estado.modo) {
+                Modo.TOQUE -> {
+                    item {
+                        MontadorConsulta(
+                            esquema = estado.esquema,
+                            ast = estado.ast,
+                            acoes = AcoesMontador(
+                                escolherTabela = viewModel::escolherTabela,
+                                alternarColuna = viewModel::alternarColuna,
+                                removerCondicao = viewModel::removerCondicao,
+                                abrirFiltro = { filtroAberto = true }
+                            )
+                        )
+                    }
+                    item { SqlPreview(estado.sqlAtual) }
+                }
+                Modo.TEXTO -> item {
+                    OutlinedTextField(
+                        value = estado.sqlTexto,
+                        onValueChange = viewModel::atualizarTexto,
+                        label = { Text("Sua consulta SQL") },
+                        textStyle = EstiloSql,
+                        minLines = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
             item { BarraExecutar(estado.executando, estado.totalConsultas, viewModel::executar) }
             estado.erro?.let { erro -> item { CartaoErro(erro) } }
             estado.resultado?.let { resultado -> item { ResultTable(resultado) } }
+        }
+    }
+
+    if (filtroAberto) {
+        FiltroSheet(
+            colunas = estado.ast.tabelas.flatMap { t ->
+                estado.esquema.tabela(t)?.colunas.orEmpty().map { ColunaRef(t, it.nome) }
+            },
+            qualificar = estado.ast.joins.isNotEmpty(),
+            valoresSugeridos = estado.valoresSugeridos,
+            pedirValores = viewModel::carregarValores,
+            confirmar = {
+                viewModel.adicionarCondicao(it)
+                filtroAberto = false
+            },
+            fechar = { filtroAberto = false }
+        )
+    }
+}
+
+@Composable
+fun SeletorModo(modo: Modo, mudar: (Modo) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Modo.entries.forEachIndexed { i, opcao ->
+            SegmentedButton(
+                selected = opcao == modo,
+                onClick = { mudar(opcao) },
+                shape = SegmentedButtonDefaults.itemShape(i, Modo.entries.size)
+            ) { Text(if (opcao == Modo.TOQUE) "Montar por toque" else "Digitar SQL") }
         }
     }
 }
