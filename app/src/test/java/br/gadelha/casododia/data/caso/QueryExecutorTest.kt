@@ -63,7 +63,10 @@ class QueryExecutorTest {
         assertThrows(ConsultaInvalidaException::class.java) {
             runBlocking { QueryExecutor(db).run("DELETE FROM numeros") }
         }
-        val total = db.rawQuery("SELECT COUNT(*) FROM numeros", null).use { it.moveToFirst(); it.getInt(0) }
+        val total = db.rawQuery("SELECT COUNT(*) FROM numeros", null).use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
         assertEquals(500, total)
     }
 
