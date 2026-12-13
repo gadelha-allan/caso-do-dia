@@ -1,87 +1,154 @@
 package br.gadelha.casododia.ui.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.gadelha.casododia.ui.components.BotaoPrincipal
+import br.gadelha.casododia.ui.components.CapaCordel
+import br.gadelha.casododia.ui.components.Estrelas
+import br.gadelha.casododia.ui.components.MarcadorDificuldade
+import br.gadelha.casododia.ui.components.MiniCapa
+import br.gadelha.casododia.ui.theme.Tinta
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val formatoData = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale.forLanguageTag("pt-BR"))
 
 @Composable
 fun HomeScreen(abrirCaso: (String) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    Scaffold { padding ->
+    HomeConteudo(estado, abrirCaso)
+}
+
+@Composable
+fun HomeConteudo(estado: HomeUiState, abrirCaso: (String) -> Unit) {
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 32.dp)
         ) {
-            item {
-                Text("🔎 Caso do Dia", style = MaterialTheme.typography.displaySmall)
-                Text(
-                    "Cada pista é uma consulta SQL.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
+            item { Cabecalho(estado.hoje, estado.numeroDoDia) }
+            if (estado.carregando) {
+                item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 24.dp)) }
             }
-            if (estado.carregando) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            estado.erro?.let { erro -> item { Text(erro, color = MaterialTheme.colorScheme.error) } }
-            estado.casoDoDia?.let { caso ->
-                item {
-                    CartaoCaso(
-                        caso = caso,
-                        onClick = { abrirCaso(caso.arquivo) },
-                        destaque = "CASO DO DIA #${estado.numeroDoDia}",
-                        grande = true
-                    )
-                }
+            estado.erro?.let { erro ->
                 item {
                     Text(
-                        "Todos os casos",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 12.dp)
+                        "$erro Feche e abra o app de novo.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = 24.dp)
                     )
                 }
             }
-            items(estado.casos, key = { it.arquivo }) { caso ->
-                CartaoCaso(caso, onClick = { abrirCaso(caso.arquivo) })
+            estado.casoDoDia?.let { caso -> item { Destaque(caso, abrirCaso) } }
+            if (estado.casos.isNotEmpty()) {
+                item {
+                    val resolvidos = estado.casos.count { it.resolvido }
+                    Row(Modifier.padding(top = 40.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
+                        Text("Arquivo de casos", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                        Text(
+                            "$resolvidos de ${estado.casos.size} resolvidos",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    HorizontalDivider(thickness = 1.5.dp, color = MaterialTheme.colorScheme.outline)
+                }
+            }
+            itemsIndexed(estado.casos, key = { _, caso -> caso.arquivo }) { i, caso ->
+                LinhaCaso(caso, onClick = { abrirCaso(caso.arquivo) })
+                if (i < estado.casos.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }
 }
 
 @Composable
-fun CartaoCaso(
-    caso: CasoResumo,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    destaque: String? = null,
-    grande: Boolean = false
-) {
-    val cores = if (grande) {
-        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    } else {
-        CardDefaults.elevatedCardColors()
+private fun Cabecalho(hoje: LocalDate?, numeroDoDia: Long) {
+    Column(Modifier.padding(bottom = 28.dp)) {
+        Text("Caso do Dia", style = MaterialTheme.typography.displayMedium)
+        if (hoje != null) {
+            Text(
+                "${formatoData.format(hoje).replaceFirstChar { it.uppercase() }}. Edição nº $numeroDoDia.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
-    ElevatedCard(onClick = onClick, colors = cores, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(if (grande) 20.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    destaque ?: "Caso #${caso.numero} · ${caso.dificuldade}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(caso.titulo, style = if (grande) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge)
-                Text(caso.subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (caso.resolvido) {
-                Text("⭐".repeat(caso.estrelas).ifEmpty { "✅" }, style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun Destaque(caso: CasoResumo, abrirCaso: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // sombra dura, como papel impresso sobre a mesa
+        Box(Modifier.padding(end = 8.dp, bottom = 8.dp)) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .offset(8.dp, 8.dp)
+                    .background(Tinta, MaterialTheme.shapes.extraSmall)
+            )
+            CapaCordel(
+                numero = caso.numero,
+                titulo = caso.titulo,
+                grande = true,
+                estrelas = caso.estrelas.takeIf { caso.resolvido },
+                modifier = Modifier
+                    .width(236.dp)
+                    .height(320.dp)
+                    .clickable(role = Role.Button, onClickLabel = "Abrir o caso de hoje") { abrirCaso(caso.arquivo) }
+            )
+        }
+        Text(
+            caso.subtitulo,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 20.dp, bottom = 6.dp).widthIn(max = 320.dp)
+        )
+        MarcadorDificuldade(caso.dificuldade, Modifier.padding(bottom = 20.dp))
+        BotaoPrincipal(
+            texto = if (caso.resolvido) "Rever o caso de hoje" else "Investigar o caso de hoje",
+            onClick = { abrirCaso(caso.arquivo) },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun LinhaCaso(caso: CasoResumo, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        MiniCapa(caso.numero, Modifier.size(width = 60.dp, height = 78.dp))
+        Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(caso.titulo, style = MaterialTheme.typography.titleMedium)
+            Text(
+                caso.subtitulo,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                MarcadorDificuldade(caso.dificuldade, Modifier.weight(1f))
+                if (caso.resolvido) Estrelas(caso.estrelas, tamanho = 15.dp)
             }
         }
     }

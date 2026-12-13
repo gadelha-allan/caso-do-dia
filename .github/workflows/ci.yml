@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Testes unitários
-        run: ./gradlew :casegen:test testDebugUnitTest
+        run: ./gradlew :casegen:test testDebugUnitTest -Proborazzi.test.record=true
 
       - name: APK de debug
         run: ./gradlew assembleDebug
@@ -41,6 +41,14 @@ jobs:
           path: |
             app/build/reports/
             casegen/build/reports/
+
+      - name: Capturas de tela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-de-tela
+          path: app/build/outputs/roborazzi/*.png
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:

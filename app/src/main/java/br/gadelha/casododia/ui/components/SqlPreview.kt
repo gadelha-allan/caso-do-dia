@@ -1,9 +1,10 @@
 package br.gadelha.casododia.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +17,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import br.gadelha.casododia.ui.theme.CarbonoClaro
 import br.gadelha.casododia.ui.theme.EstiloSql
+import br.gadelha.casododia.ui.theme.Jogo
 
 private val palavrasChave = setOf(
     "SELECT", "FROM", "JOIN", "ON", "WHERE", "AND", "OR", "BETWEEN", "LIKE", "IN", "ORDER", "BY",
@@ -24,17 +27,23 @@ private val palavrasChave = setOf(
 )
 private val token = Regex("""'(?:[^']|'')*'|\w+|\s+|.""")
 
+/** O SQL montado, em papel carbono: fundo de tinta, palavras-chave em marca-texto. */
 @Composable
 fun SqlPreview(sql: String, modifier: Modifier = Modifier) {
-    val chave = MaterialTheme.colorScheme.primary
-    val texto = MaterialTheme.colorScheme.secondary
-    val destacado = remember(sql, chave, texto) { destacar(sql, chave, texto) }
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-    ) {
-        Text(destacado, style = EstiloSql, modifier = Modifier.padding(14.dp))
-    }
+    val chave = Jogo.cores.marcaTexto
+    val texto = CarbonoClaro
+    val destacado = remember(sql, chave) { destacar(sql, chave, texto) }
+    Text(
+        destacado,
+        style = EstiloSql,
+        color = MaterialTheme.colorScheme.onSecondary,
+        softWrap = false,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.small)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    )
 }
 
 fun destacar(sql: String, corChave: Color, corTexto: Color): AnnotatedString = buildAnnotatedString {

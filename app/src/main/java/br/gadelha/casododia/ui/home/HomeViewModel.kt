@@ -30,6 +30,7 @@ data class CasoResumo(
 data class HomeUiState(
     val carregando: Boolean = true,
     val numeroDoDia: Long = 0,
+    val hoje: LocalDate? = null,
     val casoDoDia: CasoResumo? = null,
     val casos: List<CasoResumo> = emptyList(),
     val erro: String? = null
@@ -57,6 +58,7 @@ class HomeViewModel @Inject constructor(
                 HomeUiState(
                     carregando = false,
                     numeroDoDia = CasoDoDia.numeroDoDia(hoje),
+                    hoje = hoje,
                     casoDoDia = resumos.takeIf { it.isNotEmpty() }?.get(CasoDoDia.indice(hoje, resumos.size)),
                     casos = resumos
                 )

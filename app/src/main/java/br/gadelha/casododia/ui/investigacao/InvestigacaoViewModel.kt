@@ -44,6 +44,7 @@ data class InvestigacaoUiState(
     val resultado: QueryResult? = null,
     val erro: String? = null,
     val ultimoSql: String = "",
+    val consultas: List<StatusConsulta> = emptyList(),
     val totalConsultas: Int = 0,
     val totalFixadas: Int = 0,
     val encerrado: Boolean = false
@@ -68,7 +69,12 @@ class InvestigacaoViewModel @Inject constructor(
     private val _estado = MutableStateFlow(InvestigacaoUiState())
 
     val estado: StateFlow<InvestigacaoUiState> = combine(_estado, sessao.observar(arquivo)) { tela, jogo ->
-        tela.copy(totalConsultas = jogo.consultas.size, totalFixadas = jogo.fixadas.size, encerrado = jogo.partida != null)
+        tela.copy(
+            consultas = jogo.consultas,
+            totalConsultas = jogo.consultas.size,
+            totalFixadas = jogo.fixadas.size,
+            encerrado = jogo.partida != null
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, InvestigacaoUiState())
 
     init {
