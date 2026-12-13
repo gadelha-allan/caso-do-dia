@@ -171,12 +171,6 @@ A lógica de domínio e os dados gerados são cobertos por testes automatizados,
 
 ---
 
-## 🗺️ Roadmap
-
-As próximas evoluções estão em [`docs/ROADMAP.md`](docs/ROADMAP.md). Entre elas: tutorial guiado no primeiro caso, ordenação e `GROUP BY` no montador por toque, APK de release assinado e geração automática de novos casos.
-
----
-
 ## 👤 Autor
 
 **Allan Martins Gadelha**  
