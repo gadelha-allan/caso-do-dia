@@ -70,4 +70,10 @@ class CasosTest {
         // O mesmo valor está fixado em AcusacaoTest.kt
         assertEquals("ca6f6970a15bfd883e1481ba03dd7c37916d8c632875f9fadf25819e7d163fd6", hashSolucao(1, 42))
     }
+
+    @Test
+    fun `os tres casos tem numeros e arquivos distintos`() {
+        assertEquals(listOf(1, 2, 3), CASOS.map { it.numero })
+        assertEquals(listOf("caso1.db", "caso2.db", "caso3.db"), CASOS.map { it.arquivo })
+    }
 }
