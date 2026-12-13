@@ -67,6 +67,7 @@ class InvestigacaoViewModel @Inject constructor(
     private var tradutor = TradutorDeErros()
 
     private val _estado = MutableStateFlow(InvestigacaoUiState())
+
     /** Estado da tela somado ao da sessão (consultas feitas e linhas no caderno). */
     val estado: StateFlow<InvestigacaoUiState> = combine(_estado, sessao.observar(arquivo)) { tela, jogo ->
         tela.copy(totalConsultas = jogo.consultas.size, totalFixadas = jogo.fixadas.size, encerrado = jogo.partida != null)
