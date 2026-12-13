@@ -22,6 +22,5 @@ class ResultadoViewModel @Inject constructor(
 
     val textoCompartilhar: String = partida?.let(Pontuacao::textoCompartilhar).orEmpty()
 
-    /** Limpa a sessão para jogar o caso de novo. */
     fun recomecar() = sessao.reiniciar(arquivo)
 }

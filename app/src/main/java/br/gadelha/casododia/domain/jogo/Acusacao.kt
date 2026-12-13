@@ -2,10 +2,7 @@ package br.gadelha.casododia.domain.jogo
 
 import java.security.MessageDigest
 
-/**
- * A solução fica no banco do caso só como hash, para ninguém achar o culpado com
- * `SELECT * FROM _meta_caso`. O gerador Python usa a mesma fórmula.
- */
+// O banco guarda só o hash da resposta. Mesma fórmula do casegen (hashSolucao).
 object Acusacao {
 
     fun hash(numeroCaso: Int, idPessoa: Long): String = MessageDigest.getInstance("SHA-256")

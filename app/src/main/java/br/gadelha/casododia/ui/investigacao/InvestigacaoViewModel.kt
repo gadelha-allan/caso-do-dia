@@ -50,7 +50,6 @@ data class InvestigacaoUiState(
 ) {
     val sugestoesJoin: List<SugestaoJoin> get() = if (ast.from.isEmpty()) emptyList() else SugestorDeJoin.sugerir(ast, esquema)
 
-    /** O SQL que vai para o banco: o digitado no modo texto ou o gerado pelo montador. */
     val sqlAtual: String get() = if (modo == Modo.TEXTO) sqlTexto else SqlRenderer.render(ast)
 }
 
@@ -68,7 +67,6 @@ class InvestigacaoViewModel @Inject constructor(
 
     private val _estado = MutableStateFlow(InvestigacaoUiState())
 
-    /** Estado da tela somado ao da sessão (consultas feitas e linhas no caderno). */
     val estado: StateFlow<InvestigacaoUiState> = combine(_estado, sessao.observar(arquivo)) { tela, jogo ->
         tela.copy(totalConsultas = jogo.consultas.size, totalFixadas = jogo.fixadas.size, encerrado = jogo.partida != null)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, InvestigacaoUiState())
@@ -93,7 +91,6 @@ class InvestigacaoViewModel @Inject constructor(
         }
     }
 
-    /** Ao ir para o modo texto, o SQL montado por toque vira o ponto de partida. */
     fun mudarModo(modo: Modo) = _estado.update {
         if (modo == it.modo) it else it.copy(modo = modo, sqlTexto = if (modo == Modo.TEXTO) SqlRenderer.render(it.ast) else it.sqlTexto)
     }
@@ -145,7 +142,6 @@ class InvestigacaoViewModel @Inject constructor(
         }
     }
 
-    /** Guarda uma linha do resultado no caderno de pistas. */
     fun fixar(indice: Int) {
         val atual = _estado.value
         val resultado = atual.resultado ?: return

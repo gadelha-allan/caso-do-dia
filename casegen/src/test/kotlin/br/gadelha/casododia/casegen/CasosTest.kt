@@ -19,7 +19,6 @@ class CasosTest {
             }
         }
 
-    /** Conteúdo de todas as tabelas, em texto, para comparar duas gerações. */
     private fun despejo(banco: File): String {
         val tabelas = consultar(banco, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name") { it.getString(1) }
         return tabelas.joinToString("\n") { t ->
@@ -31,7 +30,7 @@ class CasosTest {
 
     @Test
     fun `todos os casos geram com solucao unica e metadados`() {
-        // Os checks da dedução rodam dentro de gerar(); se passar daqui, a solução é única.
+        // gerar() já falha se alguma pista não deixar os suspeitos certos
         CASOS.forEach { caso ->
             val banco = caso.gerar(pastaTemporaria())
             val meta = consultar(banco, "SELECT chave, valor FROM _meta_caso") { it.getString(1) to it.getString(2) }.toMap()
@@ -67,7 +66,7 @@ class CasosTest {
 
     @Test
     fun `hash igual ao do app`() {
-        // O mesmo valor está fixado em AcusacaoTest.kt
+        // mesmo valor do AcusacaoTest (app)
         assertEquals("ca6f6970a15bfd883e1481ba03dd7c37916d8c632875f9fadf25819e7d163fd6", hashSolucao(1, 42))
     }
 

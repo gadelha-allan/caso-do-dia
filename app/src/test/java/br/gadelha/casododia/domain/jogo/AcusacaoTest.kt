@@ -9,7 +9,7 @@ class AcusacaoTest {
 
     @Test
     fun `hash igual ao do gerador python`() {
-        // Mesmo valor fixado em tools/casegen/tests/test_casos.py
+        // mesmo valor do CasosTest (casegen)
         assertEquals("ca6f6970a15bfd883e1481ba03dd7c37916d8c632875f9fadf25819e7d163fd6", Acusacao.hash(1, 42))
     }
 

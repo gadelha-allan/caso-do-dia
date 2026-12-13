@@ -11,10 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * Os casos são arquivos .db dentro da pasta `assets/casos`. O SQLite não abre arquivos dentro do APK, então cada caso
- * é copiado para o armazenamento interno e aberto em modo só leitura.
- */
+// O SQLite não abre arquivo de dentro do APK, então o caso é copiado antes.
 @Singleton
 class CaseRepository @Inject constructor(
     @ApplicationContext private val context: Context
@@ -22,7 +19,7 @@ class CaseRepository @Inject constructor(
     private val mutex = Mutex()
     private val abertos = mutableMapOf<String, CasoAberto>()
 
-    /** Ordena caso2 antes de caso10. */
+    // caso2 antes de caso10
     fun listarArquivos(): List<String> = context.assets.list(PASTA).orEmpty()
         .filter { it.endsWith(".db") }
         .sortedWith(compareBy({ it.length }, { it }))

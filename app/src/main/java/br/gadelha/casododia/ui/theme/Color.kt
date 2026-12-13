@@ -2,7 +2,6 @@ package br.gadelha.casododia.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta "noir de praia": azul-noite do museu, âmbar de lanterna e papel de caderno.
 val Ambar = Color(0xFFE0A526)
 val AmbarEscuro = Color(0xFF8A5F00)
 val Noite = Color(0xFF12151C)

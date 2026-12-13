@@ -20,10 +20,6 @@ data class QueryResult(
     val vazio: Boolean get() = linhas.isEmpty()
 }
 
-/**
- * Executa o SQL do jogador com quatro proteções:
- * banco aberto só para leitura, apenas SELECT/WITH, tempo limite e limite de linhas.
- */
 class QueryExecutor(
     private val db: SQLiteDatabase,
     private val tempoLimiteMs: Long = 2_000,
@@ -38,7 +34,7 @@ class QueryExecutor(
         }
         val inicio = System.nanoTime()
         try {
-            // Pede uma linha a mais só para saber se o resultado foi cortado.
+            // +1 para saber se cortou
             db.rawQuery("SELECT * FROM ($limpo) LIMIT ${limiteLinhas + 1}", null, sinal).use { cursor ->
                 cursor.paraResultado((System.nanoTime() - inicio) / 1_000_000)
             }

@@ -8,7 +8,6 @@ import br.gadelha.casododia.domain.query.Sql
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Um caso aberto em modo só leitura, com metadados e esquema já lidos. */
 class CasoAberto(
     val meta: CasoMeta,
     val esquema: Esquema,

@@ -30,7 +30,6 @@ dependencies {
     testImplementation(libs.junit)
 }
 
-/** Pasta que o app usa como assets gerados: contém a subpasta casos com um .db por caso. */
 val assetsGerados = layout.buildDirectory.dir("assets-gerados")
 
 val gerarCasos by tasks.registering(JavaExec::class) {

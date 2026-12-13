@@ -7,7 +7,6 @@ object Sql {
         "as", "in", "is", "null", "like", "between", "table", "index", "values", "case", "when", "then"
     )
 
-    /** Coloca aspas duplas só quando precisa, para o SQL mostrado continuar legível. */
     fun identificador(nome: String): String =
         if (nome.matches(identificadorSimples) && nome.lowercase() !in palavrasReservadas) {
             nome

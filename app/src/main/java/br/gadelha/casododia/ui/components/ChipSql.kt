@@ -14,7 +14,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import br.gadelha.casododia.ui.theme.EstiloSql
 
-/** Rótulo de seção do montador: a palavra-chave SQL em destaque e a pergunta em português. */
 @Composable
 fun ChipSql(palavra: String, pergunta: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {

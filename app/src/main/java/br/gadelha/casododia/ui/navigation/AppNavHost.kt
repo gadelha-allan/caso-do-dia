@@ -61,7 +61,7 @@ fun AppNavHost() {
             AcusacaoScreen(
                 voltar = { nav.popBackStack() },
                 verResultado = { arquivo ->
-                    // Depois da acusação não dá para voltar e mudar o voto.
+                    // não deixa voltar para a acusação
                     nav.navigate(Rotas.resultado(arquivo)) { popUpTo(Rotas.HOME) }
                 }
             )

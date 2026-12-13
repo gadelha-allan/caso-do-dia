@@ -8,9 +8,9 @@ import kotlin.random.Random
 /**
  * Caso 3: O Golpe do Bilhete Premiado (ORDER BY + LIMIT e subconsulta).
  *
- * 1. ORDER BY + LIMIT: os 3 maiores saques da agência Centro na sexta (27/11) -> 3 suspeitos.
- * 2. Subconsulta: desses, quem fez aposta acima da média de todas as apostas -> 2 suspeitos.
- * 3. Filtro: desses, quem viajou para fora do Ceará no sábado (28/11) -> o culpado.
+ * 1. ORDER BY + LIMIT: os 3 maiores saques da agência Centro na sexta (27/11): 3 suspeitos.
+ * 2. Subconsulta: desses, quem fez aposta acima da média de todas as apostas: 2 suspeitos.
+ * 3. Filtro: desses, quem viajou para fora do Ceará no sábado (28/11): o culpado.
  */
 object Caso3 : Caso {
     override val numero = 3
@@ -94,7 +94,7 @@ object Caso3 : Caso {
         val nilton = papel.getValue(Papel.QUARTO)
         val suspeitos = setOf(lauro, cleide, fabio)
 
-        // --- Saques: os 3 maiores da Centro na sexta são os suspeitos; o 4º fica logo atrás ----
+        // saques
         val saques = mutableListOf<List<Any>>(
             listOf(lauro, "Centro", 9800.0, sexta.atTime(14, 12).sql()),
             listOf(cleide, "Centro", 7400.0, sexta.atTime(10, 40).sql()),
@@ -110,7 +110,7 @@ object Caso3 : Caso {
         }
         con.inserir("INSERT INTO saques (pessoa_id, agencia, valor, data_hora) VALUES (?, ?, ?, ?)", saques.shuffled(rng))
 
-        // --- Apostas: média baixa; o golpista e a apostadora apostam alto ---------------------
+        // apostas
         val apostas = mutableListOf<List<Any>>(
             listOf(lauro, "Trevo da Sorte", 250.0, sexta.minusDays(3).atTime(18, 0).sql()),
             listOf(cleide, "Sorte Grande", 180.0, sexta.minusDays(2).atTime(9, 30).sql()),
@@ -127,7 +127,7 @@ object Caso3 : Caso {
         }
         con.inserir("INSERT INTO apostas (pessoa_id, loterica, valor, data_hora) VALUES (?, ?, ?, ?)", apostas.shuffled(rng))
 
-        // --- Viagens ---------------------------------------------------------------------------
+        // viagens
         val viagens = mutableListOf<List<Any>>(
             listOf(lauro, "Lisboa", "PT", sabado.atTime(22, 40).sql()),
             listOf(cleide, "Sobral", "CE", sabado.atTime(7, 15).sql()),

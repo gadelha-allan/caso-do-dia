@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
-/** Uma linha de resultado guardada no caderno, com a consulta que a encontrou. */
 data class LinhaFixada(val consulta: String, val colunas: List<String>, val valores: List<String?>)
 
 data class EstadoSessao(
@@ -19,10 +18,7 @@ data class EstadoSessao(
     val partida: Partida? = null
 )
 
-/**
- * Estado da investigação em andamento, compartilhado entre investigação, caderno, acusação e resultado.
- * Vive enquanto o app estiver aberto; o progresso definitivo vai para o Room.
- */
+// Só em memória. O que fica salvo vai para o Room (ProgressoRepository).
 @Singleton
 class SessaoJogo @Inject constructor() {
 

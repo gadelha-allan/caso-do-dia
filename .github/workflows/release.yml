@@ -1,6 +1,6 @@
 name: Release
 
-# Ao enviar uma tag vX.Y.Z, gera o APK e publica no GitHub Releases.
+# tag vX.Y.Z -> APK no Releases
 on:
   push:
     tags: ["v*"]

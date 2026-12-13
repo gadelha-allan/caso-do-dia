@@ -15,7 +15,7 @@ class ProgressoRepository @Inject constructor(
 ) {
     fun observar(): Flow<Map<String, ProgressoEntity>> = dao.observarTodos().map { lista -> lista.associateBy { it.arquivo } }
 
-    /** Guarda a partida, mas nunca piora um resultado já conquistado. */
+    // nunca troca um resultado melhor por um pior
     suspend fun registrar(arquivo: String, partida: Partida) {
         val novo = ProgressoEntity(
             arquivo = arquivo,

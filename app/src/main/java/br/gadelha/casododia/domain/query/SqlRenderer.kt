@@ -1,12 +1,6 @@
 package br.gadelha.casododia.domain.query
 
-/**
- * Converte a [QueryAst] em SQL legível, uma cláusula por linha. É esse texto que aparece ao vivo
- * embaixo do montador e que vai para o banco.
- *
- * Sem JOIN, as colunas aparecem sem o nome da tabela (`nome`); com JOIN, sempre qualificadas
- * (`pessoas.nome`), para a pessoa ver de onde vem cada coluna.
- */
+// Com JOIN, as colunas saem qualificadas (pessoas.nome); sem JOIN, só o nome.
 object SqlRenderer {
 
     private val numero = Regex("""-?\d+(\.\d+)?""")
@@ -42,7 +36,6 @@ object SqlRenderer {
         else -> "$coluna ${c.op.sql} ${valor(c.valor)}"
     }
 
-    /** Números vão crus; o resto vira texto entre aspas simples. */
     fun valor(bruto: String): String {
         val v = bruto.trim()
         return if (v.matches(numero)) v else Sql.texto(v)

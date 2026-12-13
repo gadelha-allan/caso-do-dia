@@ -15,5 +15,4 @@ val Tipografia = Typography(
     titleLarge = base.titleLarge.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
 )
 
-/** Estilo usado em todo texto SQL: monoespaçado, para a pessoa reconhecer código. */
 val EstiloSql = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp)
