@@ -9,11 +9,10 @@ import kotlin.random.Random
 /**
  * Caso 1: O Sumiço da Jangada de Prata (tutorial).
  *
- * Dedução planejada:
- * 1. WHERE + BETWEEN: quem entrou pela porta dos fundos entre 23h30 e 23h59 de sábado -> 3 suspeitos.
- * 2. JOIN: desses, quem fez uma ligação com menos de 60 s entre 23h47 e 23h59 -> 2 suspeitos.
- * 3. JOIN + filtro: desses, quem recebeu um Pix acima de R$ 5 mil no domingo -> o culpado.
- * Bônus: quem pagou esse Pix -> o mandante.
+ * 1. WHERE + BETWEEN: quem entrou pela porta dos fundos entre 23h30 e 23h59 de sábado: 3 suspeitos.
+ * 2. JOIN: desses, quem fez uma ligação com menos de 60 s entre 23h47 e 23h59: 2 suspeitos.
+ * 3. JOIN + filtro: desses, quem recebeu um Pix acima de R$ 5 mil no domingo: o culpado.
+ * Bônus: quem pagou esse Pix: o mandante.
  */
 object Caso1 : Caso {
     override val numero = 1
@@ -83,7 +82,7 @@ object Caso1 : Caso {
             """
         )
 
-        // --- Pessoas ---------------------------------------------------------------------------
+        // pessoas
         val idsPessoas = (1L..TOTAL_PESSOAS).toList()
         val papel: Map<Papel, Long> = Papel.entries.zip(rng.sortear(idsPessoas, Papel.entries.size)).toMap()
         val porId = papel.entries.associate { (k, v) -> v to k }
@@ -108,7 +107,7 @@ object Caso1 : Caso {
         val suspeitos = setOf(ladrao, faxineira, entregador)
         val figurantes = idsPessoas - papel.values.toSet()
 
-        // --- Acessos ---------------------------------------------------------------------------
+        // acessos
         val acessos = mutableListOf<List<Any>>(
             // Os três que entraram pelos fundos na janela do alarme
             listOf(ladrao, "fundos", em(sabado, 23, 41).sql(), em(sabado, 23, 58).sql()),
@@ -139,7 +138,7 @@ object Caso1 : Caso {
         }
         con.inserir("INSERT INTO acessos (pessoa_id, porta, entrada, saida) VALUES (?, ?, ?, ?)", acessos.shuffled(rng))
 
-        // --- Ligações --------------------------------------------------------------------------
+        // ligações
         val ligacoes = mutableListOf<List<Any>>(
             listOf(ladrao, mandante, em(sabado, 23, 49).sql(), 38), // "tá feito"
             listOf(faxineira, figurantes.random(rng), em(sabado, 23, 51).sql(), 25),
@@ -164,7 +163,7 @@ object Caso1 : Caso {
             ligacoes.shuffled(rng)
         )
 
-        // --- Pix -------------------------------------------------------------------------------
+        // pix
         val pix = mutableListOf<List<Any>>(
             listOf(mandante, ladrao, 12500.0, em(domingo, 10, 14).sql()), // o pagamento
             listOf(figurantes.random(rng), faxineira, 850.0, em(domingo, 15, 30).sql()),
@@ -235,7 +234,6 @@ object Caso1 : Caso {
         return caminho
     }
 
-    /** Confere que cada passo da dedução deixa exatamente quem deveria. */
     private fun verificar(con: Connection, ladrao: Long, faxineira: Long, entregador: Long, mandante: Long) {
         val (f0, f1) = janelaFundos
         val (l0, l1) = janelaLigacao
@@ -266,8 +264,7 @@ object Caso1 : Caso {
             setOf(mandante)
         )
 
-        // No modo por toque a pessoa cruza listas no caderno: cada consulta isolada precisa
-        // trazer mais gente do que só os suspeitos, senão a pista perde a graça.
+        // cada consulta sozinha tem que trazer gente a mais, senão não precisa cruzar no caderno
         val curtas = con.ids("SELECT DISTINCT l.origem_id FROM ligacoes l WHERE $curta")
         check(curtas.containsAll(setOf(ladrao, faxineira)) && entregador !in curtas && curtas.size > 4) { "curtas: $curtas" }
         val altos = con.ids("SELECT DISTINCT p.recebedor_id FROM pix p WHERE $pixAlto")

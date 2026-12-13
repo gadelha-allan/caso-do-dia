@@ -8,10 +8,10 @@ import kotlin.random.Random
 /**
  * Caso 2: A Receita Vazada da Tapioca de Ouro (GROUP BY + COUNT).
  *
- * 1. GROUP BY + HAVING: quem mandou mais de 10 mensagens para Valdir Brilhante na semana -> 4 suspeitos.
- * 2. JOIN: desses, quem teve turno na Tapioca de Ouro -> 2 suspeitos.
+ * 1. GROUP BY + HAVING: quem mandou mais de 10 mensagens para Valdir Brilhante na semana: 4 suspeitos.
+ * 2. JOIN: desses, quem teve turno na Tapioca de Ouro: 2 suspeitos.
  * 3. GROUP BY com filtro de horário: desses, quem mandou 5 ou mais mensagens para Valdir
- *    na quinta (19/11) entre 21h e 23h59 -> o culpado.
+ *    na quinta (19/11) entre 21h e 23h59: o culpado.
  */
 object Caso2 : Caso {
     override val numero = 2
@@ -97,7 +97,7 @@ object Caso2 : Caso {
         val suspeitos = setOf(lucia, marcelo, jessica, ronaldo)
         val figurantes = idsPessoas - papel.values.toSet()
 
-        // --- Turnos: só a equipe da barraca trabalha na Tapioca de Ouro ------------------------
+        // turnos
         val equipe = listOf(lucia, marcelo, socorro) + rng.sortear(figurantes, 6)
         val turnos = mutableListOf<List<Any>>()
         for (pessoa in equipe) {
@@ -116,7 +116,7 @@ object Caso2 : Caso {
         }
         con.inserir("INSERT INTO turnos (pessoa_id, local, inicio, fim) VALUES (?, ?, ?, ?)", turnos.shuffled(rng))
 
-        // --- Mensagens -------------------------------------------------------------------------
+        // mensagens
         val mensagens = mutableListOf<List<Any>>()
         fun enviar(de: Long, para: Long, quantas: Int, naNoite: Int) {
             repeat(naNoite) { mensagens.add(listOf(de, para, quinta.atTime(rng.entre(21, 23), rng.entre(0, 59)).sql())) }

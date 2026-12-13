@@ -8,7 +8,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
-/** Um caso que sabe se gerar numa pasta e devolver o arquivo criado. */
 interface Caso {
     val numero: Int
     val arquivo: String
@@ -40,7 +39,6 @@ val BAIRROS = listOf(
 
 private val formato = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-/** Datas viram texto `AAAA-MM-DD HH:MM`, que dá para comparar como string no SQL. */
 fun LocalDateTime.sql(): String = format(formato)
 
 fun Random.entre(minimo: Int, maximo: Int): Int = nextInt(minimo, maximo + 1)
@@ -49,12 +47,11 @@ fun Random.valor(minimo: Double, maximo: Double): Double = Math.round(nextDouble
 
 fun <T> Random.sortear(lista: List<T>, quantidade: Int): List<T> = lista.shuffled(this).take(quantidade)
 
-/** Mesmo cálculo do app (Acusacao.hash): sha256 de "caso-<numero>:<id>". */
+// igual ao Acusacao.hash do app
 fun hashSolucao(numero: Int, idPessoa: Long): String = MessageDigest.getInstance("SHA-256")
     .digest("caso-$numero:$idPessoa".toByteArray())
     .joinToString("") { "%02x".format(it) }
 
-/** Nomes completos únicos, sem repetir os nomes reservados para personagens. */
 fun gerarNomes(rng: Random, quantidade: Int, reservados: Set<String>): List<String> {
     val usados = reservados.toMutableSet()
     val nomes = mutableListOf<String>()
@@ -93,7 +90,6 @@ fun Connection.executar(sql: String) = createStatement().use { it.executeUpdate(
 
 fun Connection.script(sql: String) = sql.split(';').map { it.trim() }.filter { it.isNotEmpty() }.forEach { executar(it) }
 
-/** Insere várias linhas de uma vez. */
 fun Connection.inserir(sql: String, linhas: List<List<Any?>>) = prepareStatement(sql).use { st ->
     for (linha in linhas) {
         linha.forEachIndexed { i, v -> st.setObject(i + 1, v) }
@@ -106,7 +102,6 @@ fun Connection.ids(sql: String): Set<Long> = createStatement().use { st ->
     st.executeQuery(sql).use { rs -> buildSet { while (rs.next()) add(rs.getLong(1)) } }
 }
 
-/** Garante que um passo da dedução deixa exatamente os suspeitos esperados. */
 fun Connection.checarPasso(nome: String, sql: String, esperado: Set<Long>) {
     val obtido = ids(sql)
     check(obtido == esperado) { "$nome: esperava ${esperado.sorted()}, obtive ${obtido.sorted()}" }
