@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import br.gadelha.casododia.data.caso.CaseRepository
 import br.gadelha.casododia.data.caso.CasoAberto
 import br.gadelha.casododia.data.caso.QueryResult
+import br.gadelha.casododia.data.sessao.LinhaFixada
+import br.gadelha.casododia.data.sessao.SessaoJogo
 import br.gadelha.casododia.domain.jogo.Pista
+import br.gadelha.casododia.domain.jogo.StatusConsulta
 import br.gadelha.casododia.domain.query.ColunaRef
 import br.gadelha.casododia.domain.query.Condicao
 import br.gadelha.casododia.domain.query.Esquema
@@ -18,8 +21,10 @@ import br.gadelha.casododia.domain.query.TradutorDeErros
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -38,7 +43,10 @@ data class InvestigacaoUiState(
     val executando: Boolean = false,
     val resultado: QueryResult? = null,
     val erro: String? = null,
-    val totalConsultas: Int = 0
+    val ultimoSql: String = "",
+    val totalConsultas: Int = 0,
+    val totalFixadas: Int = 0,
+    val encerrado: Boolean = false
 ) {
     val sugestoesJoin: List<SugestaoJoin> get() = if (ast.from.isEmpty()) emptyList() else SugestorDeJoin.sugerir(ast, esquema)
 
@@ -49,7 +57,8 @@ data class InvestigacaoUiState(
 @HiltViewModel
 class InvestigacaoViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val casos: CaseRepository
+    private val casos: CaseRepository,
+    private val sessao: SessaoJogo
 ) : ViewModel() {
 
     val arquivo: String = checkNotNull(savedStateHandle["arquivo"])
@@ -58,7 +67,10 @@ class InvestigacaoViewModel @Inject constructor(
     private var tradutor = TradutorDeErros()
 
     private val _estado = MutableStateFlow(InvestigacaoUiState())
-    val estado: StateFlow<InvestigacaoUiState> = _estado.asStateFlow()
+    /** Estado da tela somado ao da sessão (consultas feitas e linhas no caderno). */
+    val estado: StateFlow<InvestigacaoUiState> = combine(_estado, sessao.observar(arquivo)) { tela, jogo ->
+        tela.copy(totalConsultas = jogo.consultas.size, totalFixadas = jogo.fixadas.size, encerrado = jogo.partida != null)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, InvestigacaoUiState())
 
     init {
         viewModelScope.launch {
@@ -116,14 +128,33 @@ class InvestigacaoViewModel @Inject constructor(
         _estado.update { it.copy(executando = true) }
         viewModelScope.launch {
             val resultado = runCatching { aberto.executor.run(sql) }
+            val status = resultado.fold(
+                onSuccess = { if (it.vazio) StatusConsulta.VAZIA else StatusConsulta.SUCESSO },
+                onFailure = { StatusConsulta.ERRO }
+            )
+            sessao.registrarConsulta(arquivo, status)
             _estado.update {
                 it.copy(
                     executando = false,
                     resultado = resultado.getOrNull(),
-                    erro = resultado.exceptionOrNull()?.let(tradutor::traduzir),
-                    totalConsultas = it.totalConsultas + 1
+                    ultimoSql = sql,
+                    erro = resultado.exceptionOrNull()?.let(tradutor::traduzir)
                 )
             }
         }
+    }
+
+    /** Guarda uma linha do resultado no caderno de pistas. */
+    fun fixar(indice: Int) {
+        val atual = _estado.value
+        val resultado = atual.resultado ?: return
+        val linha = resultado.linhas.getOrNull(indice) ?: return
+        sessao.fixar(arquivo, LinhaFixada(atual.ultimoSql, resultado.colunas, linha))
+    }
+
+    fun estaFixada(indice: Int): Boolean {
+        val resultado = _estado.value.resultado ?: return false
+        val linha = resultado.linhas.getOrNull(indice) ?: return false
+        return sessao.atual(arquivo).fixadas.any { it.colunas == resultado.colunas && it.valores == linha }
     }
 }

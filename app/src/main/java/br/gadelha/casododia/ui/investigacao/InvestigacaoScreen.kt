@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +25,12 @@ import br.gadelha.casododia.ui.components.SqlPreview
 import br.gadelha.casododia.ui.theme.EstiloSql
 
 @Composable
-fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hiltViewModel()) {
+fun InvestigacaoScreen(
+    voltar: () -> Unit,
+    abrirCaderno: (String) -> Unit,
+    acusar: (String) -> Unit,
+    viewModel: InvestigacaoViewModel = hiltViewModel()
+) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     var filtroAberto by rememberSaveable { mutableStateOf(false) }
 
@@ -32,6 +40,14 @@ fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hi
                 title = { Text(estado.titulo, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = voltar) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+                },
+                actions = {
+                    IconButton(onClick = { abrirCaderno(viewModel.arquivo) }) {
+                        BadgedBox(badge = { if (estado.totalFixadas > 0) Badge { Text("${estado.totalFixadas}") } }) {
+                            Icon(Icons.AutoMirrored.Filled.List, "Caderno de pistas")
+                        }
+                    }
+                    TextButton(onClick = { acusar(viewModel.arquivo) }) { Text("Acusar") }
                 }
             )
         }
@@ -79,7 +95,19 @@ fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hi
             }
             item { BarraExecutar(estado.executando, estado.totalConsultas, viewModel::executar) }
             estado.erro?.let { erro -> item { CartaoErro(erro) } }
-            estado.resultado?.let { resultado -> item { ResultTable(resultado) } }
+            estado.resultado?.let { resultado ->
+                item {
+                    ResultTable(resultado) { indice ->
+                        val fixada = estado.totalFixadas >= 0 && viewModel.estaFixada(indice)
+                        IconButton(onClick = { viewModel.fixar(indice) }, enabled = !fixada) {
+                            Icon(
+                                if (fixada) Icons.Filled.Check else Icons.Filled.Add,
+                                if (fixada) "Já está no caderno" else "Guardar no caderno"
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 

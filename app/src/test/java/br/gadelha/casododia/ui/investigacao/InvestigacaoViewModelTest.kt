@@ -7,8 +7,10 @@ import br.gadelha.casododia.data.caso.CaseRepository
 import br.gadelha.casododia.data.caso.CasoAberto
 import br.gadelha.casododia.data.caso.QueryExecutor
 import br.gadelha.casododia.data.caso.QueryResult
+import br.gadelha.casododia.data.sessao.SessaoJogo
 import br.gadelha.casododia.domain.jogo.CasoMeta
 import br.gadelha.casododia.domain.jogo.Pista
+import br.gadelha.casododia.domain.jogo.StatusConsulta
 import br.gadelha.casododia.domain.query.Coluna
 import br.gadelha.casododia.domain.query.Esquema
 import br.gadelha.casododia.domain.query.Tabela
@@ -40,7 +42,9 @@ class InvestigacaoViewModelTest {
     }
     private val repo = mockk<CaseRepository> { coEvery { abrir("caso1.db") } returns caso }
 
-    private fun viewModel() = InvestigacaoViewModel(SavedStateHandle(mapOf("arquivo" to "caso1.db")), repo)
+    private val sessao = SessaoJogo()
+
+    private fun viewModel() = InvestigacaoViewModel(SavedStateHandle(mapOf("arquivo" to "caso1.db")), repo, sessao)
 
     @Test
     fun `carrega o caso e sugere uma consulta inicial`() = runTest {
@@ -73,5 +77,19 @@ class InvestigacaoViewModelTest {
         vm.executar()
         assertEquals("Não achei a coluna 'nme'. Você quis dizer 'nome'?", vm.estado.value.erro)
         assertNull(vm.estado.value.resultado)
+        assertEquals(listOf(StatusConsulta.ERRO), sessao.atual("caso1.db").consultas)
+    }
+
+    @Test
+    fun `fixar guarda a linha no caderno uma vez so`() = runTest {
+        val resultado = QueryResult(listOf("id", "nome"), listOf(listOf("17", "Edgar Bastos")), truncado = false, duracaoMs = 1)
+        coEvery { executor.run(any()) } returns resultado
+        val vm = viewModel()
+        vm.executar()
+        vm.fixar(0)
+        vm.fixar(0)
+        assertEquals(1, vm.estado.value.totalFixadas)
+        assertEquals(listOf("17", "Edgar Bastos"), sessao.atual("caso1.db").fixadas.single().valores)
+        assertEquals(listOf(StatusConsulta.SUCESSO), sessao.atual("caso1.db").consultas)
     }
 }
