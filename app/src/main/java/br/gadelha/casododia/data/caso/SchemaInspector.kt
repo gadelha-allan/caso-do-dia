@@ -7,10 +7,7 @@ import br.gadelha.casododia.domain.query.Esquema
 import br.gadelha.casododia.domain.query.Sql
 import br.gadelha.casododia.domain.query.Tabela
 
-/**
- * Lê o esquema do banco do caso para alimentar o montador por toque.
- * Tabelas que começam com "_" (metadados do caso) ficam escondidas.
- */
+// Tabelas com "_" no começo são metadados do caso e ficam de fora.
 class SchemaInspector(private val db: SQLiteDatabase) {
 
     fun inspecionar(): Esquema {
@@ -43,7 +40,6 @@ class SchemaInspector(private val db: SQLiteDatabase) {
             }.sortedBy { it.coluna }
         }
 
-    /** Valores para sugerir num filtro: `SELECT DISTINCT col ... LIMIT 20`. */
     fun valoresSugeridos(tabela: String, coluna: String, limite: Int = 20): List<String> {
         val col = Sql.identificador(coluna)
         val sql = "SELECT DISTINCT $col FROM ${Sql.identificador(tabela)} WHERE $col IS NOT NULL ORDER BY 1 LIMIT $limite"

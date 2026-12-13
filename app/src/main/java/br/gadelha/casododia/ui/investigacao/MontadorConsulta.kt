@@ -18,7 +18,6 @@ import br.gadelha.casododia.domain.query.SqlRenderer
 import br.gadelha.casododia.domain.query.SugestaoJoin
 import br.gadelha.casododia.ui.components.ChipSql
 
-/** Montador por toque: escolher tabela, colunas e filtros, sem teclado (exceto para digitar um valor). */
 @Composable
 fun MontadorConsulta(
     esquema: Esquema,
@@ -94,7 +93,6 @@ private fun SecaoJoin(ast: QueryAst, sugestoes: List<SugestaoJoin>, acoes: Acoes
     }
 }
 
-/** Agrupa os callbacks do montador para a assinatura não crescer a cada recurso. */
 data class AcoesMontador(
     val escolherTabela: (String) -> Unit,
     val alternarColuna: (ColunaRef) -> Unit,

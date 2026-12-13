@@ -2,12 +2,8 @@ package br.gadelha.casododia.domain.query
 
 data class SugestaoJoin(val join: Join, val rotulo: String)
 
-/**
- * Sugere JOINs a partir das chaves estrangeiras:
- * - direta: `acessos.pessoa_id -> pessoas.id` ("ligar acessos com pessoas pelo pessoa_id?");
- * - pela mesma pessoa: duas tabelas que apontam para o mesmo alvo
- *   (`ligacoes.origem_id = acessos.pessoa_id`, as duas apontando para `pessoas.id`).
- */
+// Sugere JOIN pela FK direta (acessos.pessoa_id -> pessoas.id) e entre tabelas
+// que apontam para o mesmo lugar (ligacoes.origem_id = acessos.pessoa_id).
 object SugestorDeJoin {
 
     fun sugerir(ast: QueryAst, esquema: Esquema): List<SugestaoJoin> {

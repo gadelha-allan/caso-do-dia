@@ -4,7 +4,6 @@ import android.database.sqlite.SQLiteDatabase
 import br.gadelha.casododia.domain.jogo.CasoMeta
 import br.gadelha.casododia.domain.jogo.Pista
 
-/** Lê as tabelas `_meta_caso` e `_meta_pistas` gravadas pelo gerador de casos (módulo :casegen). */
 object CasoMetaReader {
 
     fun ler(db: SQLiteDatabase, arquivo: String): CasoMeta {

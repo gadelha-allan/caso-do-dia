@@ -3,7 +3,6 @@ package br.gadelha.casododia.domain.jogo
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** O caso do dia é o mesmo para todo mundo: dias desde a data base, módulo o número de casos. */
 object CasoDoDia {
 
     val dataInicial: LocalDate = LocalDate.of(2026, 12, 1)
@@ -15,6 +14,5 @@ object CasoDoDia {
         return Math.floorMod(diasDesdeInicio(hoje, inicio), totalCasos.toLong()).toInt()
     }
 
-    /** Número que aparece na tela e no compartilhamento ("Dia #13"). */
     fun numeroDoDia(hoje: LocalDate, inicio: LocalDate = dataInicial): Long = diasDesdeInicio(hoje, inicio) + 1
 }

@@ -1,6 +1,5 @@
 package br.gadelha.casododia.domain.query
 
-/** Transforma erros do SQLite em mensagens curtas, em português, com sugestão quando dá. */
 class TradutorDeErros(private val esquema: Esquema? = null) {
 
     fun traduzir(erro: Throwable): String = when (erro) {
@@ -54,7 +53,6 @@ class TradutorDeErros(private val esquema: Esquema? = null) {
         private val perto = Regex("""near "(.+?)": syntax error""")
         private val funcao = Regex("""no such function: (\w+)""")
 
-        /** Distância de Levenshtein. */
         fun distancia(a: String, b: String): Int {
             var anterior = IntArray(b.length + 1) { it }
             for (i in 1..a.length) {

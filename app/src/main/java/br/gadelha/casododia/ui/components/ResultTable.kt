@@ -16,10 +16,6 @@ import androidx.compose.ui.unit.dp
 import br.gadelha.casododia.data.caso.QueryResult
 import br.gadelha.casododia.ui.theme.EstiloSql
 
-/**
- * Tabela de resultados com rolagem horizontal. Cada linha pode ter uma ação à esquerda
- * (por exemplo, fixar no caderno).
- */
 @Composable
 fun ResultTable(
     resultado: QueryResult,

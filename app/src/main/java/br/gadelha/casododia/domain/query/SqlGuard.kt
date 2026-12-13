@@ -1,6 +1,5 @@
 package br.gadelha.casododia.domain.query
 
-/** Primeira barreira: só deixa passar uma única consulta de leitura (SELECT ou WITH). */
 object SqlGuard {
 
     fun validar(sql: String): String {

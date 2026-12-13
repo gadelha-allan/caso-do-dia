@@ -80,7 +80,6 @@ class AcusacaoViewModel @Inject constructor(
         }
     }
 
-    /** Confere pelo hash, encerra a sessão e grava o progresso. */
     fun acusar() {
         val aberto = caso ?: return
         val culpado = _estado.value.culpado ?: return

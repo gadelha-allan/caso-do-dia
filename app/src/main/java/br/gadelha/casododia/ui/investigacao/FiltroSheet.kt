@@ -14,7 +14,6 @@ import br.gadelha.casododia.domain.query.Condicao
 import br.gadelha.casododia.domain.query.Operador
 import br.gadelha.casododia.ui.components.ChipSql
 
-/** Painel inferior para montar um filtro: coluna → operador → valor (com sugestões do banco). */
 @Composable
 fun FiltroSheet(
     colunas: List<ColunaRef>,

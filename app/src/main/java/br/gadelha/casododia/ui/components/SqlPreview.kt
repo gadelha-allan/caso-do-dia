@@ -24,7 +24,6 @@ private val palavrasChave = setOf(
 )
 private val token = Regex("""'(?:[^']|'')*'|\w+|\s+|.""")
 
-/** O SQL gerado pelo montador, ao vivo, com as palavras-chave destacadas. */
 @Composable
 fun SqlPreview(sql: String, modifier: Modifier = Modifier) {
     val chave = MaterialTheme.colorScheme.primary

@@ -39,7 +39,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            // Os bancos dos casos não ficam no repositório: o módulo :casegen gera tudo antes do build.
+            // .db gerados pelo :casegen
             assets.srcDir(rootDir.resolve("casegen/build/assets-gerados"))
         }
     }
