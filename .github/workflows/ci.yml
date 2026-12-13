@@ -23,14 +23,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: ktlint
-        run: ./gradlew ktlintCheck
-
       - name: Testes unitários
         run: ./gradlew :casegen:test testDebugUnitTest
 
       - name: APK de debug
         run: ./gradlew assembleDebug
+
+      # Por último, para um erro de estilo não esconder erros de compilação e de teste.
+      - name: ktlint
+        run: ./gradlew ktlintCheck
 
       - name: Relatórios de teste
         if: failure()
