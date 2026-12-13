@@ -53,11 +53,14 @@ fun InvestigacaoScreen(voltar: () -> Unit, viewModel: InvestigacaoViewModel = hi
                         MontadorConsulta(
                             esquema = estado.esquema,
                             ast = estado.ast,
+                            sugestoesJoin = estado.sugestoesJoin,
                             acoes = AcoesMontador(
                                 escolherTabela = viewModel::escolherTabela,
                                 alternarColuna = viewModel::alternarColuna,
                                 removerCondicao = viewModel::removerCondicao,
-                                abrirFiltro = { filtroAberto = true }
+                                abrirFiltro = { filtroAberto = true },
+                                aplicarJoin = viewModel::aplicarJoin,
+                                removerJoin = viewModel::removerJoin
                             )
                         )
                     }

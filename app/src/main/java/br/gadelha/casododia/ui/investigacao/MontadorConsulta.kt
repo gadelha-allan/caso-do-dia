@@ -15,6 +15,7 @@ import br.gadelha.casododia.domain.query.Condicao
 import br.gadelha.casododia.domain.query.Esquema
 import br.gadelha.casododia.domain.query.QueryAst
 import br.gadelha.casododia.domain.query.SqlRenderer
+import br.gadelha.casododia.domain.query.SugestaoJoin
 import br.gadelha.casododia.ui.components.ChipSql
 
 /** Montador por toque: escolher tabela, colunas e filtros, sem teclado (exceto para digitar um valor). */
@@ -22,6 +23,7 @@ import br.gadelha.casododia.ui.components.ChipSql
 fun MontadorConsulta(
     esquema: Esquema,
     ast: QueryAst,
+    sugestoesJoin: List<SugestaoJoin>,
     acoes: AcoesMontador,
     modifier: Modifier = Modifier
 ) {
@@ -38,7 +40,7 @@ fun MontadorConsulta(
             }
         }
 
-        SecaoJoin(ast, acoes)
+        SecaoJoin(ast, sugestoesJoin, acoes)
 
         ChipSql("SELECT", if (ast.select.isEmpty()) "Quais colunas? (nenhuma = todas)" else "Quais colunas?")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,8 +76,22 @@ fun MontadorConsulta(
 }
 
 @Composable
-private fun SecaoJoin(ast: QueryAst, acoes: AcoesMontador) {
-    // Preenchida na entrega do JOIN por toque.
+private fun SecaoJoin(ast: QueryAst, sugestoes: List<SugestaoJoin>, acoes: AcoesMontador) {
+    if (ast.joins.isEmpty() && sugestoes.isEmpty()) return
+    ChipSql("JOIN", "Ligar com outra tabela?")
+    ast.joins.forEach { join ->
+        InputChip(
+            selected = true,
+            onClick = { acoes.removerJoin(join.tabela) },
+            label = {
+                Text("${join.tabela} ON ${join.esquerda.tabela}.${join.esquerda.coluna} = ${join.direita.tabela}.${join.direita.coluna}")
+            },
+            trailingIcon = { Icon(Icons.Filled.Close, "Remover join", Modifier.size(16.dp)) }
+        )
+    }
+    sugestoes.forEach { sugestao ->
+        SuggestionChip(onClick = { acoes.aplicarJoin(sugestao) }, label = { Text(sugestao.rotulo) })
+    }
 }
 
 /** Agrupa os callbacks do montador para a assinatura não crescer a cada recurso. */
@@ -83,7 +99,9 @@ data class AcoesMontador(
     val escolherTabela: (String) -> Unit,
     val alternarColuna: (ColunaRef) -> Unit,
     val removerCondicao: (Int) -> Unit,
-    val abrirFiltro: () -> Unit
+    val abrirFiltro: () -> Unit,
+    val aplicarJoin: (SugestaoJoin) -> Unit = {},
+    val removerJoin: (String) -> Unit = {}
 )
 
 fun descrever(condicao: Condicao, qualificar: Boolean): String {
