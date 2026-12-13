@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -31,6 +32,23 @@ fun HomeScreen(abrirCaso: (String) -> Unit, viewModel: HomeViewModel = hiltViewM
             }
             if (estado.carregando) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             estado.erro?.let { erro -> item { Text(erro, color = MaterialTheme.colorScheme.error) } }
+            estado.casoDoDia?.let { caso ->
+                item {
+                    CartaoCaso(
+                        caso = caso,
+                        onClick = { abrirCaso(caso.arquivo) },
+                        destaque = "CASO DO DIA #${estado.numeroDoDia}",
+                        grande = true
+                    )
+                }
+                item {
+                    Text(
+                        "Todos os casos",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            }
             items(estado.casos, key = { it.arquivo }) { caso ->
                 CartaoCaso(caso, onClick = { abrirCaso(caso.arquivo) })
             }
@@ -39,16 +57,32 @@ fun HomeScreen(abrirCaso: (String) -> Unit, viewModel: HomeViewModel = hiltViewM
 }
 
 @Composable
-fun CartaoCaso(caso: CasoResumo, onClick: () -> Unit, modifier: Modifier = Modifier, destaque: String? = null) {
-    ElevatedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(
-                destaque ?: "Caso #${caso.numero} · ${caso.dificuldade}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(caso.titulo, style = MaterialTheme.typography.titleLarge)
-            Text(caso.subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun CartaoCaso(
+    caso: CasoResumo,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    destaque: String? = null,
+    grande: Boolean = false
+) {
+    val cores = if (grande) {
+        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    } else {
+        CardDefaults.elevatedCardColors()
+    }
+    ElevatedCard(onClick = onClick, colors = cores, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(if (grande) 20.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    destaque ?: "Caso #${caso.numero} · ${caso.dificuldade}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(caso.titulo, style = if (grande) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge)
+                Text(caso.subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (caso.resolvido) {
+                Text("⭐".repeat(caso.estrelas).ifEmpty { "✅" }, style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }

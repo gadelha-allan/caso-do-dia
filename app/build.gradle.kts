@@ -86,7 +86,10 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
     ksp(libs.hilt.compiler)
+    ksp(libs.room.compiler)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.gadelha.casododia.data.caso.CaseRepository
 import br.gadelha.casododia.data.caso.CasoAberto
+import br.gadelha.casododia.data.progresso.ProgressoRepository
 import br.gadelha.casododia.data.sessao.SessaoJogo
 import br.gadelha.casododia.domain.jogo.Acusacao
 import br.gadelha.casododia.domain.jogo.Partida
@@ -35,7 +36,8 @@ data class AcusacaoUiState(
 class AcusacaoViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val casos: CaseRepository,
-    private val sessao: SessaoJogo
+    private val sessao: SessaoJogo,
+    private val progresso: ProgressoRepository
 ) : ViewModel() {
 
     val arquivo: String = checkNotNull(savedStateHandle["arquivo"])
@@ -78,7 +80,7 @@ class AcusacaoViewModel @Inject constructor(
         }
     }
 
-    /** Confere pelo hash e encerra a sessão. */
+    /** Confere pelo hash, encerra a sessão e grava o progresso. */
     fun acusar() {
         val aberto = caso ?: return
         val culpado = _estado.value.culpado ?: return
@@ -91,6 +93,9 @@ class AcusacaoViewModel @Inject constructor(
             totalPistas = meta.pistas.size
         )
         sessao.encerrar(arquivo, partida)
-        _estado.update { it.copy(concluida = true) }
+        viewModelScope.launch {
+            progresso.registrar(arquivo, partida)
+            _estado.update { it.copy(concluida = true) }
+        }
     }
 }
