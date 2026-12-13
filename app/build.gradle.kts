@@ -37,6 +37,13 @@ android {
         compose = true
     }
 
+    sourceSets {
+        getByName("main") {
+            // Os bancos dos casos não ficam no repositório: o módulo :casegen gera tudo antes do build.
+            assets.srcDir(rootDir.resolve("casegen/build/assets-gerados"))
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -49,6 +56,10 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
     }
+}
+
+tasks.named("preBuild") {
+    dependsOn(":casegen:gerarCasos")
 }
 
 ktlint {
