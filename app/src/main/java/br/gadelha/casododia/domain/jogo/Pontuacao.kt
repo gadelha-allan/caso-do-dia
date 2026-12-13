@@ -14,10 +14,7 @@ object Pontuacao {
 
     private const val MAXIMO_QUADRADINHOS = 12
 
-    /**
-     * 1 estrela por acertar o culpado, +1 por investigar com até 2 consultas por pista,
-     * +1 por achar o mandante.
-     */
+    // 1 por acertar, +1 se usou até 2 consultas por pista, +1 pelo mandante
     fun estrelas(p: Partida): Int {
         if (!p.acertou) return 0
         var estrelas = 1
@@ -38,10 +35,9 @@ object Pontuacao {
         return if (resto > 0) "$visiveis +$resto" else visiveis
     }
 
-    /** Ex.: "🔎 Caso #1 — 4 consultas 🟩🟩🟨🟩". */
     fun textoCompartilhar(p: Partida): String = buildString {
         val n = p.consultas.size
-        append("🔎 Caso #${p.numeroCaso} — $n ${if (n == 1) "consulta" else "consultas"} ${quadradinhos(p.consultas)}".trimEnd())
+        append("🔎 Caso #${p.numeroCaso}: $n ${if (n == 1) "consulta" else "consultas"} ${quadradinhos(p.consultas)}".trimEnd())
         appendLine()
         append(
             when {

@@ -14,7 +14,7 @@ class PontuacaoTest {
     @Test
     fun `texto de compartilhar segue o formato do plano`() {
         assertEquals(
-            "🔎 Caso #1 — 4 consultas 🟩🟩🟨🟩\n✅ Culpado preso ⭐⭐",
+            "🔎 Caso #1: 4 consultas 🟩🟩🟨🟩\n✅ Culpado preso ⭐⭐",
             Pontuacao.textoCompartilhar(partida(SUCESSO, SUCESSO, VAZIA, SUCESSO))
         )
     }
@@ -22,7 +22,7 @@ class PontuacaoTest {
     @Test
     fun `uma consulta no singular e mandante no texto`() {
         assertEquals(
-            "🔎 Caso #1 — 1 consulta 🟩\n✅ Culpado preso e mandante desmascarado ⭐⭐⭐",
+            "🔎 Caso #1: 1 consulta 🟩\n✅ Culpado preso e mandante desmascarado ⭐⭐⭐",
             Pontuacao.textoCompartilhar(partida(SUCESSO, mandante = true))
         )
     }
@@ -31,7 +31,7 @@ class PontuacaoTest {
     fun `errar o culpado nao da estrela`() {
         val p = partida(ERRO, SUCESSO, acertou = false)
         assertEquals(0, Pontuacao.estrelas(p))
-        assertEquals("🔎 Caso #1 — 2 consultas 🟥🟩\n❌ O culpado escapou", Pontuacao.textoCompartilhar(p))
+        assertEquals("🔎 Caso #1: 2 consultas 🟥🟩\n❌ O culpado escapou", Pontuacao.textoCompartilhar(p))
     }
 
     @Test
