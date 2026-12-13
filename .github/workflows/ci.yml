@@ -10,6 +10,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  casegen:
+    name: Casos (gerador Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pytest
+        run: pip install pytest
+
+      - name: Asserts de solução única
+        working-directory: tools/casegen
+        run: pytest -q
+
+      - name: Bancos versionados estão atualizados
+        working-directory: tools/casegen
+        run: python -m casegen --verificar ../../app/src/main/assets/casos
+
   android:
     name: Android (ktlint, testes, APK)
     runs-on: ubuntu-latest

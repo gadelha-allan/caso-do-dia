@@ -1,0 +1,9 @@
+[project]
+name = "casegen"
+version = "0.1.0"
+description = "Gerador dos casos do Caso do Dia"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
