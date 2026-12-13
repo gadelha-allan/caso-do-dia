@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CasoDoDia"
 include(":app")
+include(":casegen")
