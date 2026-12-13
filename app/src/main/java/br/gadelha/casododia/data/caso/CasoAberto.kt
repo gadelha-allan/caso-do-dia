@@ -16,6 +16,8 @@ class CasoAberto(
 ) {
     private val inspector = SchemaInspector(db)
 
+    val executor = QueryExecutor(db)
+
     suspend fun valoresSugeridos(tabela: String, coluna: String): List<String> = withContext(Dispatchers.IO) {
         runCatching { inspector.valoresSugeridos(tabela, coluna) }.getOrDefault(emptyList())
     }
