@@ -17,12 +17,14 @@ Plano para cerca de 2 semanas até a primeira entrega. Se o prazo for menor, use
 **Fica para os 6 meses:** gerador automático de casos dentro do app, sequência de dias seguidos,
 GROUP BY no montador por toque, ranking e backend.
 
-Os 3 primeiros casos são gerados em **Python**. O script cria um arquivo SQLite pronto e confere que
-a solução é única. O app só lê esse arquivo. Mais tarde, esse mesmo script vira a base do gerador automático.
+Os casos são gerados em **Kotlin**, no módulo `:casegen` deste mesmo repositório. Ele cria um arquivo SQLite
+por caso e confere que a solução é única. A task `:casegen:gerarCasos` roda antes do build do app, então os
+`.db` não ficam versionados: o app só lê os arquivos gerados. Mais tarde, esse módulo vira a base do gerador
+automático.
 
 ## Stack
 
-Um módulo só, organizado por pacotes.
+Tudo em Kotlin: o app num módulo só, organizado por pacotes, e o gerador de casos no módulo `:casegen`.
 
 - **Interface:** Jetpack Compose, Material 3 e Navigation Compose.
 - **Arquitetura:** MVVM com StateFlow e Hilt para injeção de dependência.
@@ -84,7 +86,7 @@ A escultura premiada do Museu da Orla sumiu na noite de sábado. O alarme da por
 
 | Dia | Entrega | Pronto quando |
 |---|---|---|
-| 1 | Projeto, tema, CI no GitHub Actions; script Python do caso 1 | O `.db` é gerado e os asserts passam |
+| 1 | Projeto, tema, CI no GitHub Actions; gerador Kotlin do caso 1 | O `.db` é gerado e os asserts passam |
 | 2 | `CaseRepository` + leitura do esquema | Teste lista as 4 tabelas e as chaves estrangeiras |
 | 3 | `QueryExecutor` + erros traduzidos | Testes de bloqueio, tempo limite e limite de linhas |
 | 4 | Tela de investigação no modo texto + tabela de resultados | **Marco 1: o caso 1 é jogável digitando SQL** |
@@ -92,7 +94,7 @@ A escultura premiada do Museu da Orla sumiu na noite de sábado. O alarme da por
 | 8 | JOIN no montador, sugerido pelas chaves estrangeiras | Os passos 2 e 3 funcionam por toque |
 | 9 | Caderno de pistas, acusação, tela de resultado, compartilhar | Compartilhamento envia "🔎 Caso #1 — 4 consultas 🟩🟩🟨🟩" |
 | 10 | Room para o progresso; tela inicial com o caso do dia | O caso muda de acordo com a data |
-| 11 | Casos 2 e 3 (Python + asserts) | Os 3 casos podem ser jogados do começo ao fim |
+| 11 | Casos 2 e 3 (gerador Kotlin + checagens) | Os 3 casos podem ser jogados do começo ao fim |
 | 12 | Acabamento: tutorial guiado, vibração, estados vazios e de erro | Alguém de fora joga sem ajuda |
 | 13 | Testes, README com GIF e diagrama, APK no GitHub Releases | CI verde e APK baixável |
 | 14 | Folga + vídeo de 2 minutos + texto de submissão | Entregue |
