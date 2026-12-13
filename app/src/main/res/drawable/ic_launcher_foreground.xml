@@ -6,20 +6,20 @@
     <!-- Lupa: aro -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFE0A526"
+        android:strokeColor="#FF1F2036"
         android:strokeWidth="7"
         android:pathData="M48,48m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0" />
     <!-- Lupa: cabo -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFE0A526"
+        android:strokeColor="#FF1F2036"
         android:strokeLineCap="round"
         android:strokeWidth="9"
         android:pathData="M60,60L74,74" />
     <!-- Linhas de tabela dentro da lente -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFF3E9D2"
+        android:strokeColor="#FFFFE14D"
         android:strokeLineCap="round"
         android:strokeWidth="3"
         android:pathData="M40,43L56,43M40,49L56,49M40,55L50,55" />
