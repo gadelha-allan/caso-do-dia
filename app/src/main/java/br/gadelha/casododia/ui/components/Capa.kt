@@ -79,13 +79,14 @@ fun CapaCordel(
             Text(
                 titulo,
                 style = if (grande) {
-                    MaterialTheme.typography.headlineMedium
+                    // títulos longos descem um tamanho para caber em três linhas
+                    if (titulo.length > 28) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium
                 } else {
                     MaterialTheme.typography.titleLarge.copy(fontSize = 15.sp, lineHeight = 19.sp)
                 },
                 color = Tinta,
                 textAlign = TextAlign.Center,
-                maxLines = 3
+                maxLines = if (grande) 4 else 3
             )
         }
         if (estrelas != null) {

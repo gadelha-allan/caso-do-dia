@@ -1,10 +1,8 @@
 package br.gadelha.casododia.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,11 +35,9 @@ fun SqlPreview(sql: String, modifier: Modifier = Modifier) {
         destacado,
         style = EstiloSql,
         color = MaterialTheme.colorScheme.onSecondary,
-        softWrap = false,
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.small)
-            .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 14.dp)
     )
 }

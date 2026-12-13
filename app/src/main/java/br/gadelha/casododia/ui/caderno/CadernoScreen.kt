@@ -93,7 +93,7 @@ private fun CadernoVazio(voltar: () -> Unit, modifier: Modifier = Modifier) {
 private fun CartaoLinha(linha: LinhaFixada, remover: () -> Unit) {
     Ficha(Modifier.fillMaxWidth()) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(8.dp).fillMaxHeight().background(Jogo.cores.marcaTexto))
+            Box(Modifier.width(10.dp).fillMaxHeight().background(Jogo.cores.marcaTexto))
             Column(
                 Modifier.weight(1f).padding(start = 14.dp, top = 14.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)

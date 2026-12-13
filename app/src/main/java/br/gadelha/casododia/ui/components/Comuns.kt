@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -191,7 +192,7 @@ fun Quadradinhos(consultas: List<StatusConsulta>, modifier: Modifier = Modifier,
                 StatusConsulta.VAZIA -> cores.vazio
                 StatusConsulta.ERRO -> cores.erro
             }
-            Box(Modifier.size(lado).background(cor, MaterialTheme.shapes.extraSmall))
+            Box(Modifier.size(lado).background(cor, RoundedCornerShape(2.dp)))
         }
         if (consultas.size > maximo) {
             Text("+${consultas.size - maximo}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 2.dp))
