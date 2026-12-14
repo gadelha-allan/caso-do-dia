@@ -26,10 +26,6 @@ jobs:
       - name: Testes unitários
         run: ./gradlew :casegen:test testDebugUnitTest -Proborazzi.test.record=true
 
-      - name: Diagnóstico do robolectric
-        if: failure()
-        run: ls -la app/build/robolectric-runtime || true
-
       - name: APK de debug
         run: ./gradlew assembleDebug
 
