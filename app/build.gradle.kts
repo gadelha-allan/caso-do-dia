@@ -71,6 +71,7 @@ val pastaRobolectric = layout.buildDirectory.dir("robolectric-runtime")
 val copiarRuntimeRobolectric by tasks.registering(Copy::class) {
     from(robolectricRuntime)
     into(pastaRobolectric)
+    doLast { pastaRobolectric.get().asFile.listFiles()?.forEach { println("robolectric: ${it.name} ${it.length()}") } }
 }
 
 tasks.withType<Test>().configureEach {
