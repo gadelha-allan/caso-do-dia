@@ -15,6 +15,9 @@ junit = "4.13.2"
 mockk = "1.13.16"
 turbine = "1.2.0"
 robolectric = "4.14.1"
+# runtimes do Android 14 e 15 que o Robolectric 4.14 usa (sdk 34 e o targetSdk 35)
+robolectricAndroid14 = "14-robolectric-10818077-i7"
+robolectricAndroid15 = "15-robolectric-12650502-i7"
 androidxTestCore = "1.6.1"
 ktlintGradle = "12.1.2"
 ktlint = "1.5.0"
@@ -47,6 +50,8 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+robolectric-android14 = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricAndroid14" }
+robolectric-android15 = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricAndroid15" }
 sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }

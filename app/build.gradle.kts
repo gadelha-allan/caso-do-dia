@@ -63,6 +63,24 @@ tasks.named("preBuild") {
     dependsOn(":casegen:gerarCasos")
 }
 
+// O Robolectric baixaria o runtime do Android em cada teste, direto do Maven Central, e leva 429.
+// Assim o Gradle baixa uma vez (com cache) e os testes rodam offline.
+// uma configuração por versão: numa só, o Gradle resolveria o conflito e ficaria só com a mais nova
+val robolectricAndroid14: Configuration by configurations.creating { isTransitive = false }
+val robolectricAndroid15: Configuration by configurations.creating { isTransitive = false }
+val pastaRobolectric = layout.buildDirectory.dir("robolectric-runtime")
+
+val copiarRuntimeRobolectric by tasks.registering(Copy::class) {
+    from(robolectricAndroid14, robolectricAndroid15)
+    into(pastaRobolectric)
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(copiarRuntimeRobolectric)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", pastaRobolectric.get().asFile.absolutePath)
+}
+
 ktlint {
     version.set(libs.versions.ktlint.get())
     android.set(true)
@@ -100,6 +118,8 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    robolectricAndroid14(libs.robolectric.android14)
+    robolectricAndroid15(libs.robolectric.android15)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
